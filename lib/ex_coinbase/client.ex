@@ -29,6 +29,24 @@ defmodule ExCoinbase.Client do
       # Unauthenticated client for the public market-data endpoints
       public = ExCoinbase.Client.public()
       {:ok, time} = ExCoinbase.Public.server_time(public)
+
+  ## Error shapes
+
+  Every endpoint funnels its result through `handle_response/1`, so
+  failures arrive in one of these shapes:
+
+    - `{:error, :unauthorized}` — HTTP 401 (bad key, wrong signature, or
+      a revoked API key).
+    - `{:error, :forbidden}` — HTTP 403.
+    - `{:error, :not_found}` — HTTP 404.
+    - `{:error, :rate_limited}` — HTTP 429.
+    - `{:error, {:api_error, status, message}}` — any other 4xx/5xx.
+    - `{:error, {:connection_error, reason}}` — the request never got an
+      answer (DNS, TCP, TLS, receive timeout).
+    - `{:error, {:invalid_private_key, reason}}` — the stored key could
+      not be parsed.
+    - `{:error, {:jwt_generation_failed, reason}}` — a request could not
+      be signed with the stored key.
   """
 
   @type client :: Req.Request.t()
@@ -215,6 +233,11 @@ defmodule ExCoinbase.Client do
 
   @doc """
   Handles API response and normalizes to standard format.
+
+  Status failures map to bare-atom tuples — `:unauthorized` (401),
+  `:forbidden` (403), `:not_found` (404), `:rate_limited` (429) — with
+  everything else arriving as `{:api_error, status, message}` or
+  `{:connection_error, reason}`.
   """
   @spec handle_response({:ok, Req.Response.t()} | {:error, term()}) :: response()
   def handle_response({:ok, %Req.Response{status: status, body: body}}) when status in 200..299 do
