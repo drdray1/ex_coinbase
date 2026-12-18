@@ -294,6 +294,30 @@ Use the sandbox environment for testing:
 client = ExCoinbase.new(api_key, private_key, sandbox: true)
 ```
 
+`timeout` is the per-request receive timeout in milliseconds (default
+30_000). The client retries transient failures up to 3 times with
+exponential backoff, so a dead endpoint can hold a call for roughly
+`4 × timeout` — lower it when your caller runs under a tighter budget.
+
+## Error Handling
+
+Every endpoint funnels its result through `ExCoinbase.Client.handle_response/1`,
+so failures arrive in one of these shapes:
+
+| Shape | Meaning |
+|---|---|
+| `{:error, :unauthorized}` | HTTP 401 — bad key, wrong signature, or a revoked API key |
+| `{:error, :forbidden}` | HTTP 403 |
+| `{:error, :not_found}` | HTTP 404 |
+| `{:error, :rate_limited}` | HTTP 429 |
+| `{:error, {:api_error, status, message}}` | any other 4xx/5xx |
+| `{:error, {:connection_error, reason}}` | the request never got an answer (DNS, TCP, TLS, timeout) |
+
+Key problems surface before any request leaves:
+`{:error, {:invalid_private_key, reason}}` when the stored key cannot be
+parsed, and `{:error, {:jwt_generation_failed, reason}}` when a request
+cannot be signed with it.
+
 ## Testing
 
 ExCoinbase uses [Req](https://hexdocs.pm/req) as its HTTP client, which makes testing straightforward with `Req.Test`:
