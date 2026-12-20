@@ -1,0 +1,56 @@
+name: Factory spec
+description: Spec for the dark code factory (implemented and verified without steering).
+title: "[factory] "
+labels: ["factory"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write a spec the dark code factory can implement and verify **without asking questions**.
+        Everything needed to decide the work belongs here: implementer and verifier run unattended.
+        If a choice matters, pin it down below; anything unstated gets guessed.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must exist when this is done? State the concrete outcome, not the approach.
+    validations:
+      required: true
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-Goals
+      description: What is explicitly out of scope, so the factory does not do it anyway?
+      placeholder: |
+        - No changes to ...
+        - No support for ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: One checkable statement per line. Cover inputs, outputs, error shapes, and request paths/params. Each line must be independently verifiable without asking anything.
+      placeholder: |
+        Given <input>, calling <function/endpoint> returns <output>.
+        On <error condition> the function returns {:error, <shape>}.
+        A GET <path> with params <params> returns <shape>.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Any limits the implementation must respect (e.g. stable public API, no new deps, no network in tests).
+      value: |
+        - Stable public API
+        - No new deps
+        - No network in tests
+  - type: textarea
+    id: holdout-hint
+    attributes:
+      label: Holdout Hint
+      description: Edge cases a hidden holdout should cover. Describe behavior only; never paste holdout code.
+      placeholder: |
+        - Empty list input
+        - Unicode in params
